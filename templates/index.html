@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PulseSense — Cardiovascular Disease Prediction</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo"><img src="{{ url_for('static', filename='img/heart.svg') }}" alt="heart" width="36" height="36"></div>
+      <div>
+        <h1 class="brand-title">PulseSense</h1>
+        <div class="sub">Next‑gen cardiovascular risk prediction using clinical features.</div>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for m in messages %}
+          <div class="flash panel">{{ m }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="panel" style="margin-bottom:16px;">
+      <form method="post" action="{{ url_for('predict') }}">
+        <div class="grid">
+          <div class="card">
+            <label for="age">Age (years)</label>
+            <input type="number" step="1" id="age" name="age" placeholder="e.g., 54">
+          </div>
+          <div class="card">
+            <label for="sex">Sex</label>
+            <select id="sex" name="sex">
+              <option value="">Unknown</option>
+              <option value="1">Male</option>
+              <option value="0">Female</option>
+            </select>
+          </div>
+          <div class="card">
+            <label for="cp">Chest Pain Type (cp)</label>
+            <select id="cp" name="cp">
+              <option value="">Unknown</option>
+              <option value="1">Typical angina (1)</option>
+              <option value="2">Atypical angina (2)</option>
+              <option value="3">Non-anginal pain (3)</option>
+              <option value="4">Asymptomatic (4)</option>
+            </select>
+          </div>
+          <div class="card">
+            <label for="trestbps">Resting BP (trestbps)</label>
+            <input type="number" step="1" id="trestbps" name="trestbps" placeholder="mm Hg">
+          </div>
+          <div class="card">
+            <label for="chol">Cholesterol (chol)</label>
+            <input type="number" step="1" id="chol" name="chol" placeholder="mg/dl">
+          </div>
+          <div class="card">
+            <label for="fbs">Fasting Blood Sugar (fbs)</label>
+            <select id="fbs" name="fbs">
+              <option value="">Unknown</option>
+              <option value="1">&gt; 120 mg/dl (1)</option>
+              <option value="0">&lt;= 120 mg/dl (0)</option>
+            </select>
+          </div>
+          <div class="card">
+            <label for="restecg">Resting ECG (restecg)</label>
+            <select id="restecg" name="restecg">
+              <option value="">Unknown</option>
+              <option value="0">Normal (0)</option>
+              <option value="1">ST-T abnormality (1)</option>
+              <option value="2">LV hypertrophy (2)</option>
+            </select>
+          </div>
+          <div class="card">
+            <label for="thalach">Max Heart Rate (thalach)</label>
+            <input type="number" step="1" id="thalach" name="thalach" placeholder="bpm">
+          </div>
+          <div class="card">
+            <label for="exang">Exercise-induced Angina (exang)</label>
+            <select id="exang" name="exang">
+              <option value="">Unknown</option>
+              <option value="1">Yes (1)</option>
+              <option value="0">No (0)</option>
+            </select>
+          </div>
+          <div class="card">
+            <label for="oldpeak">ST Depression (oldpeak)</label>
+            <input type="number" step="0.1" id="oldpeak" name="oldpeak" placeholder="e.g., 1.4">
+          </div>
+          <div class="card">
+            <label for="slope">Slope of ST (slope)</label>
+            <select id="slope" name="slope">
+              <option value="">Unknown</option>
+              <option value="1">Upsloping (1)</option>
+              <option value="2">Flat (2)</option>
+              <option value="3">Downsloping (3)</option>
+            </select>
+          </div>
+          <div class="card">
+            <label for="ca"># Major Vessels (ca)</label>
+            <select id="ca" name="ca">
+              <option value="">Unknown</option>
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+            </select>
+          </div>
+          <div class="card">
+            <label for="thal">Thalassemia (thal)</label>
+            <select id="thal" name="thal">
+              <option value="">Unknown</option>
+              <option value="3">Normal (3)</option>
+              <option value="6">Fixed defect (6)</option>
+              <option value="7">Reversible defect (7)</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit">Predict with PulseSense</button>
+        </div>
+      </form>
+    </div>
+
+    <div style="margin:16px 0;">
+      <a href="{{ url_for('images_page') }}" style="color:#93c5c7; text-decoration:none; font-size:14px;">→ PulseSense Vision (image analysis)</a>
+    </div>
+
+    {% if result %}
+      <div class="result panel">
+        <h3>Prediction</h3>
+        <p><strong>Predicted class:</strong> {{ 'Disease' if result.prediction == 1 else 'No Disease' }}</p>
+        <p><strong>Probability (class=1):</strong> {{ (result.probability * 100) | round(1) }}%</p>
+        <div class="meter" aria-label="probability meter"><span style="width: {{ (result.probability * 100) | round(1) }}%"></span></div>
+        <div class="meter-label">Model: {{ result.model }}</div>
+      </div>
+    {% endif %}
+
+    <div class="footer">PulseSense is a demo. Not medical advice.</div>
+  </div>
+</body>
+</html>

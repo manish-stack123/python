@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PulseSense Vision — Cardiovascular Image Analysis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo"><img src="{{ url_for('static', filename='img/heart.svg') }}" alt="heart" width="36" height="36"></div>
+      <div>
+        <h1 class="brand-title">PulseSense Vision</h1>
+        <div class="sub">Upload a medical image for CNN-based disease prediction.</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <a href="{{ url_for('index') }}" style="color:#93c5c7; text-decoration:none; font-size:14px;">← Back to form-based prediction</a>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for m in messages %}
+          <div class="flash panel">{{ m }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="panel" style="margin-bottom:16px;">
+      <h3>Upload an Image</h3>
+      <form method="post" action="{{ url_for('images_predict') }}" enctype="multipart/form-data">
+        <div style="margin:12px 0;">
+          <label for="image" style="margin-bottom:8px;">Choose a medical image (X-ray, CT, etc.)</label>
+          <input type="file" id="image" name="image" accept="image/*" required style="padding:8px; background: rgba(1,22,32,0.7); border:1px solid rgba(163,230,216,0.18); border-radius:10px; color:#e6fcfb;">
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit">Analyze Image</button>
+        </div>
+      </form>
+    </div>
+
+    {% if result %}
+      <div class="result panel">
+        <h3>Prediction Result</h3>
+        <p><strong>Filename:</strong> {{ result.filename }}</p>
+        <p><strong>Predicted class:</strong> {{ result.label }}</p>
+        <p><strong>Confidence:</strong> {{ (result.probability * 100) | round(1) }}%</p>
+        <div class="meter" aria-label="confidence meter"><span style="width: {{ (result.probability * 100) | round(1) }}%"></span></div>
+      </div>
+    {% endif %}
+
+    <div class="footer">PulseSense is a demo. Not medical advice.</div>
+  </div>
+</body>
+</html>
